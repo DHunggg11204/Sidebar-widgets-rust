@@ -1,0 +1,54 @@
+name: Sidebar Widgets
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Rust (stable, MSVC)
+        shell: pwsh
+        run: |
+          rustup toolchain install stable --profile minimal --target x86_64-pc-windows-msvc
+          rustup default stable
+          rustc --version
+          cargo --version
+
+      - name: Cache
+        uses: Swatinem/rust-cache@v2
+
+      - name: Build (release)
+        shell: pwsh
+        env:
+          RUSTFLAGS: "-C target-feature=+crt-static"
+        run: |
+          cargo build --release --locked 2>&1 | Tee-Object -FilePath build-log.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          New-Item dist -ItemType Directory -Force | Out-Null
+          Copy-Item target/release/SidebarWidgets.exe dist/SidebarWidgets.exe
+          (Get-Item dist/SidebarWidgets.exe).Length | ForEach-Object { "SidebarWidgets.exe = $_ bytes" }
+
+      - name: Smoke test (start, then quit)
+        shell: pwsh
+        continue-on-error: true
+        run: |
+          $p = Start-Process -FilePath dist\SidebarWidgets.exe -ArgumentList '/background' -PassThru
+          Start-Sleep -Seconds 5
+          if ($p.HasExited) { throw "App exited early, code $($p.ExitCode)" }
+          "Running, working set = {0:N1} MB" -f ($p.WorkingSet64 / 1MB)
+          Start-Process -FilePath dist\SidebarWidgets.exe -ArgumentList '/quit' -Wait
+          if (-not $p.WaitForExit(10000)) { $p.Kill(); throw "App did not quit within 10 s" }
+          "Quit cleanly"
+
+      - name: Installer (Inno Setup)
+        shell: pwsh
+        run: |
+          $iscc = @("${env:ProgramFiles(x86)}\Inno
