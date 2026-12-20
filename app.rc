@@ -1,0 +1,28 @@
+#include <winver.h>
+100 ICON "app.ico"
+1 24 "app.manifest"
+
+VS_VERSION_INFO VERSIONINFO
+ FILEVERSION 1,1,0,0
+ PRODUCTVERSION 1,1,0,0
+ FILEOS VOS_NT_WINDOWS32
+ FILETYPE VFT_APP
+BEGIN
+  BLOCK "StringFileInfo"
+  BEGIN
+    BLOCK "040904B0"
+    BEGIN
+      VALUE "CompanyName", "Hung"
+      VALUE "FileDescription", "Sidebar Widgets - live video / image desktop wallpaper"
+      VALUE "FileVersion", "1.1.0.0"
+      VALUE "InternalName", "SidebarWidgets"
+      VALUE "OriginalFilename", "SidebarWidgets.exe"
+      VALUE "ProductName", "Sidebar Widgets"
+      VALUE "ProductVersion", "1.1.0.0"
+    END
+  END
+  BLOCK "VarFileInfo"
+  BEGIN
+    VALUE "Translation", 0x0409, 1200
+  END
+END
